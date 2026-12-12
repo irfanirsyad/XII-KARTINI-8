@@ -54,7 +54,7 @@ const FooterSection = dynamic(
 export function LandingExperience({ data }: { data: LandingDataBundle }) {
   return (
     <SmoothScrollProvider>
-      <CurvedPreloader settings={data.settings} onlyOncePerSession />
+      <CurvedPreloader settings={data.settings} />
       <main>
         <HeroSection settings={data.settings} studentCount={data.students.length} />
         <AboutSection

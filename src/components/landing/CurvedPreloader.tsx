@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useImperativeHandle, useRef, useState, forwardRef, useCallback } from "react";
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState, forwardRef, useCallback } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { SiteSettings } from "@/types/database";
@@ -27,10 +27,15 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
     const topLabel = settings.preloader_top_label || "ARSIP KENANGAN";
     const centerLabel = settings.preloader_center_label || "MEMUAT RUANG CERITA";
     const bottomLabel = settings.preloader_bottom_label || "MENYIAPKAN BINGKAI HERO";
-    const phrases =
-      settings.preloader_phrases && settings.preloader_phrases.length > 0
-        ? settings.preloader_phrases
-        : ["36 Murid.", "120+ Momen.", "1 Keluarga.", `${settings.class_name}.`];
+    const phrasesKey = settings.preloader_phrases?.join("||") ?? "";
+    const phrases = useMemo(
+      () =>
+        settings.preloader_phrases && settings.preloader_phrases.length > 0
+          ? settings.preloader_phrases
+          : ["36 Murid.", "120+ Momen.", "1 Keluarga.", `${settings.class_name}.`],
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [phrasesKey, settings.class_name]
+    );
 
     const { stop, start } = useSmoothScroll();
     const [visible, setVisible] = useState(enabled);
