@@ -24,7 +24,13 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    const saveData = Boolean(
+      (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    );
+
+    // Checklist #7 & #29: Use native hardware scroll on touch devices, reduced-motion, or Save-Data
+    if (reduced || isTouch || saveData) {
       ScrollTrigger.refresh();
       return;
     }

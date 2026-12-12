@@ -81,6 +81,7 @@ export function HeroSection({
           alt={`Suasana sekolah ${settings.class_name}`}
           fill
           priority
+          quality={80}
           sizes="100vw"
           className="object-cover object-center"
         />
@@ -111,6 +112,7 @@ export function HeroSection({
             alt={`Foto bersama murid ${settings.class_name}`}
             fill
             priority
+            quality={82}
             sizes="100vw"
             className="object-cover object-center"
           />

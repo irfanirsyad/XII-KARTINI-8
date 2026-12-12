@@ -133,6 +133,12 @@ p {
   outline-offset: 2px;
 }
 
+/* Below-the-fold rendering optimization (Checklist #15) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 720px;
+}
+
 /* Marquee track helper */
 .marquee-track {
   display: flex;

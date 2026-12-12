@@ -1,14 +1,14 @@
-import { createServerSupabase, isSupabaseServerConfigured } from "@/lib/supabase/server";
+import { createPublicSupabase, isPublicSupabaseConfigured } from "@/lib/supabase/public";
 import { SEED_LANDING_DATA } from "@/lib/data/seed-data";
 import type { LandingDataBundle } from "@/types/database";
 
 export async function getLandingData(): Promise<LandingDataBundle> {
-  if (!isSupabaseServerConfigured()) {
+  if (!isPublicSupabaseConfigured()) {
     return SEED_LANDING_DATA;
   }
 
   try {
-    const supabase = await createServerSupabase();
+    const supabase = createPublicSupabase();
 
     const [
       settingsRes,

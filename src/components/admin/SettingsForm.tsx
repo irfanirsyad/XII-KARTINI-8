@@ -122,7 +122,8 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
             <MediaUploader
               bucket="class-media"
               folder="hero"
-              label="Unggah Foto Background (WebP)"
+              maxWidth={1800}
+              label="Unggah Foto Background (Auto AVIF/WebP)"
               onUploaded={(url) => setForm((f) => ({ ...f, hero_bg_url: url }))}
             />
           </div>
@@ -143,8 +144,9 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
               bucket="class-media"
               folder="hero"
               accept="image/png,image/webp"
-              keepPng
-              label="Unggah Cutout PNG Transparan"
+              hasAlpha
+              maxWidth={1800}
+              label="Unggah Cutout (Auto WebP Transparan)"
               onUploaded={(url) => setForm((f) => ({ ...f, hero_cutout_url: url }))}
             />
           </div>

@@ -44,11 +44,11 @@ export function MemoriesSection({
         const r2 = sectionRef.current?.querySelector("#wall-row-2");
         if (!r1 || !r2) return;
 
-        const t1 = gsap.to(r1, { xPercent: -50, ease: "none", duration: 30, repeat: -1 });
+        const t1 = gsap.to(r1, { xPercent: -50, ease: "none", duration: 30, repeat: -1, paused: true });
         const t2 = gsap.fromTo(
           r2,
           { xPercent: -50 },
-          { xPercent: 0, ease: "none", duration: 34, repeat: -1 }
+          { xPercent: 0, ease: "none", duration: 34, repeat: -1, paused: true }
         );
 
         let resetTween: gsap.core.Tween | null = null;
@@ -56,6 +56,22 @@ export function MemoriesSection({
           trigger: sectionRef.current,
           start: "top bottom",
           end: "bottom top",
+          onEnter: () => {
+            t1.play();
+            t2.play();
+          },
+          onEnterBack: () => {
+            t1.play();
+            t2.play();
+          },
+          onLeave: () => {
+            t1.pause();
+            t2.pause();
+          },
+          onLeaveBack: () => {
+            t1.pause();
+            t2.pause();
+          },
           onUpdate: (self) => {
             const boost = gsap.utils.clamp(-3, 3, self.getVelocity() / 550);
             const scale = 1 + Math.abs(boost);
@@ -215,7 +231,7 @@ export function MemoriesSection({
           aria-modal="true"
           aria-label="Tulis pesan kenangan"
           onClick={closeModal}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}

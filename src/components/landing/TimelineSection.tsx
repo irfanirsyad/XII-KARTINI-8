@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -24,6 +24,14 @@ export function TimelineSection({ items }: { items: TimelinePhase[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [preset, setPreset] = useState<BendPreset>("liquid");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check, { passive: true });
+    return () => window.removeEventListener("resize", check);
+  }, []);
 
   const carouselItems: FlexCarouselItem[] = useMemo(
     () =>
@@ -168,6 +176,7 @@ export function TimelineSection({ items }: { items: TimelinePhase[] }) {
           focusOnClick
           captions
           captureWheel={false}
+          dispersion={isMobile ? 0 : undefined}
           onChange={(idx) => setActiveIndex(idx)}
           className="h-full w-full"
         />

@@ -204,11 +204,39 @@ const DriftWall = ({
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    rafRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+    let inView = true;
+    const startLoop = () => {
+      if (!rafRef.current && inView) {
+        lastTsRef.current = null;
+        rafRef.current = requestAnimationFrame(animate);
+      }
+    };
+    const stopLoop = () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
       lastTsRef.current = null;
+    };
+
+    const node = containerRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (node && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          inView = Boolean(entry?.isIntersecting);
+          if (inView) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: '200px 0px' }
+      );
+      observer.observe(node);
+    }
+
+    startLoop();
+    return () => {
+      observer?.disconnect();
+      stopLoop();
     };
   }, [baseVelocities, columnMeta, pauseOnHover, parallax, reduced, applyPlaneTransform]);
 

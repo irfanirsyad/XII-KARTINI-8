@@ -330,7 +330,8 @@ export function StudentManager({ initial }: { initial: Student[] }) {
               <MediaUploader
                 bucket="class-media"
                 folder="students/formal"
-                label="Unggah Foto Formal (WebP)"
+                maxWidth={900}
+                label="Unggah Foto Formal (Auto AVIF/WebP)"
                 onUploaded={(url) => setEditing((cur) => (cur ? { ...cur, formal_photo_url: url } : cur))}
               />
             </div>
@@ -347,7 +348,8 @@ export function StudentManager({ initial }: { initial: Student[] }) {
               <MediaUploader
                 bucket="class-media"
                 folder="students/candid"
-                label="Unggah Foto Candid (WebP)"
+                maxWidth={900}
+                label="Unggah Foto Candid (Auto AVIF/WebP)"
                 onUploaded={(url) => setEditing((cur) => (cur ? { ...cur, candid_photo_url: url } : cur))}
               />
             </div>

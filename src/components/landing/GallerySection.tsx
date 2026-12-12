@@ -18,8 +18,10 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
   const [hovered, setHovered] = useState<GalleryItem | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [metrics, setMetrics] = useState({ columns: 7, tileWidth: 188, tileHeight: 126 });
+  const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
+    setIsTouch(window.matchMedia("(pointer: coarse)").matches);
     const update = () => {
       const w = window.innerWidth;
       if (w < 640) setMetrics({ columns: 3, tileWidth: 144, tileHeight: 100 });
@@ -27,7 +29,7 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
       else setMetrics({ columns: 7, tileWidth: 188, tileHeight: 126 });
     };
     update();
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", update, { passive: true });
     return () => window.removeEventListener("resize", update);
   }, []);
 
@@ -119,8 +121,8 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
             depth={120}
             speed={38}
             variance={0.65}
-            parallax={0.55}
-            lift={60}
+            parallax={isTouch ? 0 : 0.55}
+            lift={isTouch ? 24 : 60}
             fade={0.6}
             dim={0.55}
             grayscale
@@ -151,7 +153,7 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
           aria-modal="true"
           aria-label={activeLightbox.title}
           onClick={() => setLightboxIdx(null)}
-          className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-black/90 p-4 backdrop-blur-md sm:p-8"
+          className="fixed inset-0 z-[100] flex cursor-zoom-out items-center justify-center bg-black/92 p-4 sm:p-8"
         >
           <button
             type="button"

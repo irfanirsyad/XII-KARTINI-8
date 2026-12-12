@@ -73,7 +73,7 @@ export function StructureSection({ structure }: { structure: OrgMember[] }) {
     <section
       id="struktur"
       ref={sectionRef}
-      className="relative z-40 -mt-6 rounded-t-[28px] border-t border-border-hairline bg-bg-main py-20 md:rounded-t-[40px] md:py-28"
+      className="cv-auto relative z-40 -mt-6 rounded-t-[28px] border-t border-border-hairline bg-bg-main py-20 md:rounded-t-[40px] md:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
         {/* Split-Screen Sticky Layout on Desktop */}

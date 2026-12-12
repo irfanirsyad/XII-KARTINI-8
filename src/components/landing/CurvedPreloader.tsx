@@ -59,7 +59,10 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
       if (!enabled || !visible) return;
 
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) {
+      const saveData = Boolean(
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+      );
+      if (reduced || saveData) {
         setVisible(false);
         return;
       }
@@ -123,12 +126,12 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
           },
         });
 
-        // Phase 1 — Loading & Kinetic Counter (1.75s)
+        // Phase 1 — Loading & Kinetic Counter (1.35s for crisp LCP)
         tl.to(
           progressObj,
           {
             val: 100,
-            duration: 1.75,
+            duration: 1.35,
             ease: "power2.inOut",
             onUpdate: () => {
               const p = Math.round(progressObj.val);
@@ -156,7 +159,7 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
           barEl,
           {
             scaleX: 1,
-            duration: 1.75,
+            duration: 1.35,
             ease: "power2.inOut",
           },
           0
@@ -238,10 +241,10 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
         role="status"
         className="fixed inset-0 z-[100] flex select-none flex-col bg-[#09090B] text-[#FAFAFA] will-change-transform"
       >
-        {/* Subtle Film Grain Overlay */}
+        {/* Subtle Film Grain Overlay (Desktop only — Checklist #17) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
+          className="pointer-events-none absolute inset-0 hidden opacity-[0.05] md:block"
           style={{
             backgroundImage:
               "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",

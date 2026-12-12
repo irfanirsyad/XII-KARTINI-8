@@ -30,8 +30,10 @@ export function CapsuleSection({
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [cd, setCd] = useState({ days: 0, hours: 0, mins: 0, secs: 0 });
+  const [isTouch, setIsTouch] = useState(false);
 
   useEffect(() => {
+    setIsTouch(window.matchMedia("(pointer: coarse)").matches);
     const update = () => setCd(computeCountdown(reunionAt));
     update();
     const timer = setInterval(update, 1000);
@@ -71,7 +73,7 @@ export function CapsuleSection({
     <section
       id="capsule"
       ref={sectionRef}
-      className="relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-bg-main py-20 md:rounded-t-[40px] md:py-28"
+      className="cv-auto relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-bg-main py-20 md:rounded-t-[40px] md:py-28"
     >
       <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -114,11 +116,12 @@ export function CapsuleSection({
                 radius={20}
                 flipOnClick={!c.is_locked}
                 draggable={!c.is_locked}
-                tilt
+                tilt={!isTouch}
                 tiltMax={8}
-                glare
+                glare={!isTouch}
                 glareOpacity={0.14}
-                hoverScale={1.01}
+                shadow={!isTouch}
+                hoverScale={isTouch ? 1 : 1.01}
                 background="var(--surface)"
                 color="var(--text-primary)"
                 className="w-full"

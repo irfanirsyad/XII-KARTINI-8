@@ -106,13 +106,17 @@ export function GalleryManager({ initial }: { initial: GalleryItem[] }) {
 
     for (const file of files) {
       try {
-        const { file: webp, width, height } = await compressImageToWebP(file, {
-          maxWidth: 1600,
-          quality: 0.82,
+        const { file: optimized, width, height } = await compressImageToWebP(file, {
+          maxWidth: 1400,
+          quality: 0.78,
+          preferAvif: true,
         });
-        const safeName = webp.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const safeName = optimized.name.replace(/[^a-zA-Z0-9._-]/g, "_");
         const path = `gallery/${Date.now()}-${safeName}`;
-        const { error } = await supabase.storage.from("class-media").upload(path, webp);
+        const { error } = await supabase.storage.from("class-media").upload(path, optimized, {
+          cacheControl: "31536000",
+          contentType: optimized.type,
+        });
         if (error) continue;
         const { data } = supabase.storage.from("class-media").getPublicUrl(path);
         const title = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ");
