@@ -83,10 +83,13 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
       const curveEl = curvePathRef.current;
       if (!curtain || !content || !phraseEl || !counterEl || !barEl || !curveEl) return;
 
-      // Scroll Lock during Preloader
-      document.documentElement.classList.add("overflow-hidden");
-      document.body.classList.add("overflow-hidden");
+      // Keep document scrollable height intact for GSAP ScrollTrigger while locking scroll via Lenis + wheel guard
+      window.scrollTo(0, 0);
       stop();
+
+      const blockScroll = (e: Event) => e.preventDefault();
+      window.addEventListener("wheel", blockScroll, { passive: false });
+      window.addEventListener("touchmove", blockScroll, { passive: false });
 
       const ctx = gsap.context(() => {
         gsap.set(curtain, { yPercent: 0, display: "flex", pointerEvents: "auto" });
@@ -96,12 +99,8 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
 
         // Phase 4 prep: keep Hero BG & Cutout pixel-locked together while animating in
         const heroVisuals = document.querySelectorAll("#hero-bg-layer, #hero-cutout-layer");
-        const heroText = document.querySelector("#hero-text-layer");
         if (heroVisuals.length) {
-          gsap.set(heroVisuals, { scale: 1.12, transformOrigin: "center center" });
-        }
-        if (heroText) {
-          gsap.set(heroText, { y: 36 });
+          gsap.set(heroVisuals, { scale: 1.08, transformOrigin: "center center" });
         }
 
         const progressObj = { val: 0 };
@@ -110,10 +109,9 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
 
         const tl = gsap.timeline({
           onComplete: () => {
-            document.documentElement.classList.remove("overflow-hidden");
-            document.body.classList.remove("overflow-hidden");
+            window.removeEventListener("wheel", blockScroll);
+            window.removeEventListener("touchmove", blockScroll);
             if (heroVisuals.length) gsap.set(heroVisuals, { clearProps: "scale" });
-            if (heroText) gsap.set(heroText, { clearProps: "y" });
             try {
               sessionStorage.setItem(SESSION_KEY, "1");
             } catch {
@@ -221,23 +219,12 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
             "exit+=0.15"
           );
         }
-        if (heroText) {
-          tl.to(
-            heroText,
-            {
-              y: 0,
-              duration: 0.8,
-              ease: "power3.out",
-            },
-            "exit+=0.25"
-          );
-        }
       }, curtainRef);
 
       return () => {
         ctx.revert();
-        document.documentElement.classList.remove("overflow-hidden");
-        document.body.classList.remove("overflow-hidden");
+        window.removeEventListener("wheel", blockScroll);
+        window.removeEventListener("touchmove", blockScroll);
         start();
       };
     }, [enabled, visible, runId, onlyOncePerSession, phrases, stop, start]);

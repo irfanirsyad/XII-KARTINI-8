@@ -73,6 +73,17 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 
+html,
+body {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE & legacy Edge */
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
 body {
   background-color: var(--bg-main);
   color: var(--text-primary);

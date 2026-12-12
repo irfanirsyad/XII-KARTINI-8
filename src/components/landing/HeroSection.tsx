@@ -7,7 +7,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowDownRight } from "lucide-react";
 import type { SiteSettings } from "@/types/database";
-import SplitText from "@/components/SplitText";
 import Magnet from "@/components/Magnet";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
 
@@ -27,35 +26,40 @@ export function HeroSection({
     () => {
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.set("#hero-text-layer", { yPercent: 28, opacity: 0.2, scale: 0.95 });
-        gsap.set("#hero-frame-layer", { scale: 1.1, opacity: 0 });
-
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top top",
-            end: "+=125%",
+            end: "+=130%",
             pin: true,
             scrub: 1,
             invalidateOnRefresh: true,
           },
         });
 
-        tl.to("#hero-scroll-cue", { opacity: 0, y: -12, duration: 0.2 }, 0)
-          .to(
+        tl.fromTo(
+          "#hero-scroll-cue",
+          { opacity: 1, y: 0 },
+          { opacity: 0, y: -12, duration: 0.2, immediateRender: true },
+          0
+        )
+          .fromTo(
             ["#hero-bg-layer", "#hero-cutout-layer"],
+            { scale: 1, transformOrigin: "center center" },
             { scale: 1.06, transformOrigin: "center center", ease: "none", duration: 1 },
             0
           )
-          .to(
+          .fromTo(
             "#hero-text-layer",
-            { yPercent: -12, opacity: 1, scale: 1, ease: "power2.out", duration: 0.85 },
+            { yPercent: 32, opacity: 0, scale: 0.94 },
+            { yPercent: -10, opacity: 1, scale: 1, ease: "power2.out", duration: 0.85, immediateRender: true },
             0.05
           )
-          .to(
+          .fromTo(
             "#hero-frame-layer",
-            { scale: 1, opacity: 1, ease: "power2.out", duration: 0.65 },
-            0.28
+            { scale: 1.14, opacity: 0 },
+            { scale: 1, opacity: 1, ease: "power2.out", duration: 0.7, immediateRender: true },
+            0.3
           );
       });
     },
@@ -83,24 +87,17 @@ export function HeroSection({
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/65" />
       </div>
 
-      {/* Layer 2: Massive Display Typography behind Cutout */}
+      {/* Layer 2: Massive Display Typography behind Cutout (Reveals on Scroll) */}
       <div
         id="hero-text-layer"
-        className="pointer-events-none absolute inset-0 z-20 flex select-none flex-col items-center justify-center px-4 text-center will-change-transform"
+        className="pointer-events-none absolute inset-0 z-20 flex select-none flex-col items-center justify-center px-4 text-center opacity-0 will-change-transform"
       >
         <p className="mb-3 font-mono text-xs tracking-wide text-white/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]">
           {settings.cohort_label} · Arsip Murid
         </p>
-        <SplitText
-          text={settings.class_name}
-          tag="h1"
-          splitType="chars"
-          effect="rise"
-          trigger="load"
-          delay={35}
-          duration={0.9}
-          className="font-serif text-[13vw] font-medium leading-[0.9] tracking-[-0.03em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.5)] sm:text-[11.5vw] md:text-[10.5vw]"
-        />
+        <h1 className="font-serif text-[13vw] font-medium leading-[0.9] tracking-[-0.03em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.5)] sm:text-[11.5vw] md:text-[10.5vw]">
+          {settings.class_name}
+        </h1>
       </div>
 
       {/* Layer 3: Class Group Cutout Foreground (Full-bleed pixel-aligned with Layer 1) */}
@@ -163,10 +160,10 @@ export function HeroSection({
         )}
       </div>
 
-      {/* Layer 4: Editorial Yearbook Frame (No pulsing dot, quiet chrome) */}
+      {/* Layer 4: Editorial Yearbook Frame (Reveals on Scroll) */}
       <div
         id="hero-frame-layer"
-        className="pointer-events-none absolute inset-4 z-40 flex flex-col justify-between rounded-[24px] border border-white/40 p-5 will-change-transform sm:inset-7 sm:rounded-[28px] sm:p-8 md:inset-10"
+        className="pointer-events-none absolute inset-4 z-40 flex flex-col justify-between rounded-[24px] border border-white/40 p-5 opacity-0 will-change-transform sm:inset-7 sm:rounded-[28px] sm:p-8 md:inset-10"
       >
         <div className="flex items-center justify-between font-mono text-xs text-white/95">
           <span className="rounded-md bg-black/45 px-2.5 py-1 backdrop-blur-md">
