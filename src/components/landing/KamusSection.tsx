@@ -60,7 +60,7 @@ export function KamusSection({ entries }: { entries: KamusEntry[] }) {
     <section
       id="kamus"
       ref={sectionRef}
-      className="cv-auto relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-surface py-20 md:rounded-t-[40px] md:py-28"
+      className="relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-surface py-20 md:rounded-t-[40px] md:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
         <div className="mb-12 max-w-2xl space-y-2">

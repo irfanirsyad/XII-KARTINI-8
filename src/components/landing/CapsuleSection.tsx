@@ -43,7 +43,8 @@ export function CapsuleSection({
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.from(".capsule-envelope", {
           clipPath: "inset(14% 0% 0% 0% round 20px)",
           y: 36,
@@ -55,6 +56,25 @@ export function CapsuleSection({
             start: "top 88%",
             end: "bottom 78%",
             scrub: 0.75,
+          },
+        });
+      });
+
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        const cards = gsap.utils.toArray<HTMLElement>(".capsule-envelope");
+        gsap.set(cards, { opacity: 0, y: 20 });
+        ScrollTrigger.batch(cards, {
+          start: "top 94%",
+          once: true,
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.06,
+              ease: "power2.out",
+              overwrite: "auto",
+            });
           },
         });
       });
@@ -73,7 +93,7 @@ export function CapsuleSection({
     <section
       id="capsule"
       ref={sectionRef}
-      className="cv-auto relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-bg-main py-20 md:rounded-t-[40px] md:py-28"
+      className="relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-bg-main py-20 md:rounded-t-[40px] md:py-28"
     >
       <div className="mx-auto max-w-7xl space-y-12 px-4 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">

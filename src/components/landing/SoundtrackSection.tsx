@@ -150,7 +150,7 @@ export function SoundtrackSection({ tracks }: { tracks: SoundtrackTrack[] }) {
     <section
       id="soundtrack"
       ref={sectionRef}
-      className="cv-auto relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-subtle py-20 md:rounded-t-[40px] md:py-28"
+      className="relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-subtle py-20 md:rounded-t-[40px] md:py-28"
     >
       <div className="mx-auto max-w-5xl px-4 sm:px-8 lg:px-12">
         <div className="mb-10 space-y-2 text-center">

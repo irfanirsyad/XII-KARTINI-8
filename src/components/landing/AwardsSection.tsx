@@ -29,7 +29,9 @@ export function AwardsSection({ awards }: { awards: ClassAward[] }) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+
+      // Desktop: compact 2-row bento scrubbed lift
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.from(".award-bento-item", {
           y: 44,
           opacity: 0,
@@ -44,6 +46,26 @@ export function AwardsSection({ awards }: { awards: ClassAward[] }) {
           },
         });
       });
+
+      // Mobile & Tablet: instant per-card batch reveal so no card stays invisible
+      mm.add("(max-width: 1023px) and (prefers-reduced-motion: no-preference)", () => {
+        const cards = gsap.utils.toArray<HTMLElement>(".award-bento-item");
+        gsap.set(cards, { opacity: 0, y: 20 });
+        ScrollTrigger.batch(cards, {
+          start: "top 94%",
+          once: true,
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              duration: 0.45,
+              stagger: 0.06,
+              ease: "power2.out",
+              overwrite: "auto",
+            });
+          },
+        });
+      });
     },
     { scope: sectionRef }
   );
@@ -52,7 +74,7 @@ export function AwardsSection({ awards }: { awards: ClassAward[] }) {
     <section
       id="awards"
       ref={sectionRef}
-      className="cv-auto relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-surface py-20 md:rounded-t-[40px] md:py-28"
+      className="relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-surface py-20 md:rounded-t-[40px] md:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
         <div className="mb-12 max-w-2xl space-y-2">
