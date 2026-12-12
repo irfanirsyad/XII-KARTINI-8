@@ -17,6 +17,11 @@ export interface SiteSettings {
   footer_note: string;
   total_students_override: number | null;
   total_moments_label: string;
+  preloader_enabled?: boolean;
+  preloader_top_label?: string;
+  preloader_center_label?: string;
+  preloader_bottom_label?: string;
+  preloader_phrases?: string[];
   updated_at?: string;
 }
 

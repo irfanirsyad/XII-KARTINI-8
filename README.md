@@ -90,4 +90,3 @@ Buka `http://localhost:3000` (Landing Page) atau `http://localhost:3000/admin` (
 - Proyek ini dilisensikan di bawah **[MIT License](./LICENSE)**.
 - Komponen UI interaktif menggunakan [React Bits](https://reactbits.dev/) melalui shadcn registry (`@react-bits`).
 - Prinsip *anti-slop* & craft desain mengadaptasi panduan `unslop` oleh Damir Sokolovsky ([@heydamir](https://x.com/heydamir), CC BY 4.0).
-# XII-KARTINI-8

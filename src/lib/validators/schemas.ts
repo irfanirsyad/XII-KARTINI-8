@@ -20,6 +20,16 @@ export const siteSettingsSchema = z.object({
   footer_note: z.string().trim().min(4).max(240),
   total_students_override: z.coerce.number().int().min(1).max(200),
   total_moments_label: z.string().trim().min(1).max(20),
+  preloader_enabled: z.boolean().optional().default(true),
+  preloader_top_label: z.string().trim().min(1).max(60).optional().default("ARSIP KENANGAN"),
+  preloader_center_label: z.string().trim().min(1).max(80).optional().default("MEMUAT RUANG CERITA"),
+  preloader_bottom_label: z.string().trim().min(1).max(80).optional().default("MENYIAPKAN BINGKAI HERO"),
+  preloader_phrases: z
+    .array(z.string().trim().min(1).max(60))
+    .min(1)
+    .max(6)
+    .optional()
+    .default(["36 Murid.", "120+ Momen.", "1 Keluarga.", "XII Kartini 8."]),
 });
 
 export const studentSchema = z.object({

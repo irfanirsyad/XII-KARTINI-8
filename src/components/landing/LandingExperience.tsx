@@ -4,6 +4,7 @@ import React from "react";
 import type { LandingDataBundle } from "@/types/database";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { FloatingDockNav } from "@/components/landing/FloatingDockNav";
+import { CurvedPreloader } from "@/components/landing/CurvedPreloader";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { AboutSection } from "@/components/landing/AboutSection";
 import { TimelineSection } from "@/components/landing/TimelineSection";
@@ -20,6 +21,7 @@ import { FooterSection } from "@/components/landing/FooterSection";
 export function LandingExperience({ data }: { data: LandingDataBundle }) {
   return (
     <SmoothScrollProvider>
+      <CurvedPreloader settings={data.settings} />
       <main>
         <HeroSection settings={data.settings} studentCount={data.students.length} />
         <AboutSection

@@ -20,6 +20,11 @@ export const SEED_LANDING_DATA: LandingDataBundle = {
       "Kapan pun rindu dengan riuhnya bangku belakang dan cerita sekolah, buka kembali arsip ini.",
     total_students_override: 36,
     total_moments_label: "120+",
+    preloader_enabled: true,
+    preloader_top_label: "ARSIP KENANGAN",
+    preloader_center_label: "MEMUAT RUANG CERITA",
+    preloader_bottom_label: "MENYIAPKAN BINGKAI HERO",
+    preloader_phrases: ["36 Murid.", "120+ Momen.", "1 Keluarga.", "XII Kartini 8."],
   },
   timeline: [
     {
