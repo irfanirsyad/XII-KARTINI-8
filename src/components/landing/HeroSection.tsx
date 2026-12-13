@@ -1,16 +1,10 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import { ArrowDownRight } from "lucide-react";
 import type { SiteSettings } from "@/types/database";
-import Magnet from "@/components/Magnet";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function HeroSection({
   settings,
@@ -21,50 +15,123 @@ export function HeroSection({
 }) {
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollTo } = useSmoothScroll();
+  const [cutoutReady, setCutoutReady] = useState(false);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "+=130%",
-            pin: true,
-            scrub: 1,
-            invalidateOnRefresh: true,
-          },
-        });
+  // Layer 3 cutout is visually identical to Layer 1 until scroll reveals Layer 2 typography.
+  // Deferring cutout fetch until first interaction (or post-load idle) gives Layer 1 100% bandwidth for fast LCP.
+  useEffect(() => {
+    if (!settings.hero_cutout_url) return;
+    let done = false;
+    const activate = () => {
+      if (done) return;
+      done = true;
+      setCutoutReady(true);
+      cleanup();
+    };
+    const cleanup = () => {
+      window.removeEventListener("scroll", activate);
+      window.removeEventListener("wheel", activate);
+      window.removeEventListener("touchstart", activate);
+      window.removeEventListener("pointermove", activate);
+      window.removeEventListener("keydown", activate);
+    };
+    window.addEventListener("scroll", activate, { passive: true });
+    window.addEventListener("wheel", activate, { passive: true });
+    window.addEventListener("touchstart", activate, { passive: true });
+    window.addEventListener("pointermove", activate, { passive: true });
+    window.addEventListener("keydown", activate, { passive: true });
+    return cleanup;
+  }, [settings.hero_cutout_url]);
 
-        tl.fromTo(
-          "#hero-scroll-cue",
-          { opacity: 1, y: 0 },
-          { opacity: 0, y: -12, duration: 0.2, immediateRender: true },
-          0
-        )
-          .fromTo(
-            ["#hero-bg-layer", "#hero-cutout-layer"],
-            { scale: 1, transformOrigin: "center center" },
-            { scale: 1.06, transformOrigin: "center center", ease: "none", duration: 1 },
+  useEffect(() => {
+    let ctx: { revert: () => void } | null = null;
+    let cancelled = false;
+    let started = false;
+
+    const yieldToMain = () => new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+
+    const initHeroPin = async () => {
+      if (started || cancelled) return;
+      started = true;
+      const { default: gsap } = await import("gsap");
+      await yieldToMain();
+      if (cancelled) return;
+      const { ScrollTrigger } = await import("gsap/ScrollTrigger");
+      gsap.registerPlugin(ScrollTrigger);
+      await yieldToMain();
+      if (cancelled || !sectionRef.current) return;
+
+      ctx = gsap.context(() => {
+        const mm = gsap.matchMedia();
+        mm.add("(prefers-reduced-motion: no-preference)", () => {
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "+=130%",
+              pin: true,
+              scrub: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          tl.fromTo(
+            "#hero-scroll-cue",
+            { opacity: 1, y: 0 },
+            { opacity: 0, y: -12, duration: 0.2, immediateRender: true },
             0
           )
-          .fromTo(
-            "#hero-text-layer",
-            { yPercent: 32, opacity: 0, scale: 0.94 },
-            { yPercent: -10, opacity: 1, scale: 1, ease: "power2.out", duration: 0.85, immediateRender: true },
-            0.05
-          )
-          .fromTo(
-            "#hero-frame-layer",
-            { scale: 1.14, opacity: 0 },
-            { scale: 1, opacity: 1, ease: "power2.out", duration: 0.7, immediateRender: true },
-            0.3
-          );
-      });
-    },
-    { scope: sectionRef }
-  );
+            .fromTo(
+              ["#hero-bg-layer", "#hero-cutout-layer"],
+              { scale: 1, transformOrigin: "center center" },
+              { scale: 1.06, transformOrigin: "center center", ease: "none", duration: 1 },
+              0
+            )
+            .fromTo(
+              "#hero-text-layer",
+              { yPercent: 32, opacity: 0, scale: 0.94 },
+              {
+                yPercent: -10,
+                opacity: 1,
+                scale: 1,
+                ease: "power2.out",
+                duration: 0.85,
+                immediateRender: true,
+              },
+              0.05
+            )
+            .fromTo(
+              "#hero-frame-layer",
+              { scale: 1.14, opacity: 0 },
+              { scale: 1, opacity: 1, ease: "power2.out", duration: 0.7, immediateRender: true },
+              0.3
+            );
+        });
+      }, sectionRef);
+    };
+
+    const delayMs = settings.preloader_enabled === false ? 120 : 1200;
+    const timer = window.setTimeout(() => {
+      void initHeroPin();
+    }, delayMs);
+
+    const onEarlyIntent = () => {
+      window.clearTimeout(timer);
+      void initHeroPin();
+    };
+    window.addEventListener("wheel", onEarlyIntent, { passive: true, once: true });
+    window.addEventListener("touchstart", onEarlyIntent, { passive: true, once: true });
+    window.addEventListener("keydown", onEarlyIntent, { passive: true, once: true });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("wheel", onEarlyIntent);
+      window.removeEventListener("touchstart", onEarlyIntent);
+      window.removeEventListener("keydown", onEarlyIntent);
+      ctx?.revert();
+    };
+  }, [settings.preloader_enabled]);
 
   const displayStudents = settings.total_students_override ?? studentCount;
 
@@ -81,7 +148,8 @@ export function HeroSection({
           alt={`Suasana sekolah ${settings.class_name}`}
           fill
           priority
-          quality={80}
+          fetchPriority="high"
+          quality={55}
           sizes="100vw"
           className="object-cover object-center"
         />
@@ -107,15 +175,18 @@ export function HeroSection({
         className="pointer-events-none absolute inset-0 z-30 flex items-end justify-center will-change-transform"
       >
         {settings.hero_cutout_url ? (
-          <Image
-            src={settings.hero_cutout_url}
-            alt={`Foto bersama murid ${settings.class_name}`}
-            fill
-            priority
-            quality={82}
-            sizes="100vw"
-            className="object-cover object-center"
-          />
+          cutoutReady ? (
+            <Image
+              src={settings.hero_cutout_url}
+              alt={`Foto bersama murid ${settings.class_name}`}
+              fill
+              loading="eager"
+              quality={75}
+              unoptimized={settings.hero_cutout_url.toLowerCase().endsWith(".png")}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          ) : null
         ) : (
           <svg
             viewBox="0 0 1200 540"
@@ -181,16 +252,14 @@ export function HeroSection({
             {settings.hero_tagline}
           </p>
           <div className="flex items-center gap-2.5">
-            <Magnet padding={40} magnetStrength={4}>
-              <button
-                type="button"
-                onClick={() => scrollTo("#timeline")}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-medium text-zinc-950 transition-colors hover:bg-zinc-200 sm:text-sm"
-              >
-                <span>Jelajahi timeline</span>
-                <ArrowDownRight className="h-4 w-4" strokeWidth={1.6} />
-              </button>
-            </Magnet>
+            <button
+              type="button"
+              onClick={() => scrollTo("#timeline")}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs font-medium text-zinc-950 transition-transform duration-200 hover:scale-[1.02] hover:bg-zinc-200 sm:text-sm"
+            >
+              <span>Jelajahi timeline</span>
+              <ArrowDownRight className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={() => scrollTo("#galeri")}

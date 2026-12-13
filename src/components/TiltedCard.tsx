@@ -618,6 +618,8 @@ const TiltedCard = ({
               className="pointer-events-none absolute block max-w-none object-cover"
               src={imageSrc}
               alt={altText}
+              width={400}
+              height={300}
               draggable={false}
               style={
                 {

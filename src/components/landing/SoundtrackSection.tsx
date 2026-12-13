@@ -178,6 +178,10 @@ export function SoundtrackSection({ tracks }: { tracks: SoundtrackTrack[] }) {
                   <img
                     src={current.cover_url}
                     alt={current.title}
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 </GlareHover>
@@ -223,6 +227,7 @@ export function SoundtrackSection({ tracks }: { tracks: SoundtrackTrack[] }) {
 
           <AnimatedList
             items={listItems}
+            ariaLabel="Daftar lagu soundtrack kelas"
             initialSelectedIndex={activeIdx}
             onItemSelect={(_, index) => selectTrack(index)}
             theme={theme}

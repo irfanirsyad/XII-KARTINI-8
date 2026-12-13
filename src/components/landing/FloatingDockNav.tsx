@@ -1,15 +1,10 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import { Home, Milestone, Images, Users, Trophy, Mail, Sun, Moon } from "lucide-react";
 import Dock, { type DockItemData } from "@/components/Dock";
 import { useTheme } from "@/components/providers/ThemeProvider";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const SECTION_IDS = ["hero", "timeline", "galeri", "anggota", "awards", "capsule"] as const;
 
@@ -24,36 +19,45 @@ export function FloatingDockNav() {
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 640);
     check();
-    window.addEventListener("resize", check);
+    window.addEventListener("resize", check, { passive: true });
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  useGSAP(() => {
-    if (progressRef.current) {
-      gsap.to(progressRef.current, {
-        scaleX: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: document.body,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.2,
-        },
-      });
-    }
+  useEffect(() => {
+    let ticking = false;
+    const syncScrollUi = () => {
+      ticking = false;
+      if (progressRef.current) {
+        const maxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
 
-    SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 50%",
-        end: "bottom 50%",
-        onToggle: (self) => {
-          if (self.isActive) setActiveId(id);
-        },
-      });
-    });
+      const mid = window.innerHeight * 0.5;
+      let current: string = "hero";
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= mid) {
+          current = id;
+        }
+      }
+      setActiveId((prev) => (prev === current ? prev : current));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(syncScrollUi);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const items: DockItemData[] = useMemo(
@@ -142,9 +146,9 @@ export function FloatingDockNav() {
           baseItemSize={44}
           magnification={isMobile ? 44 : 56}
           panelHeight={58}
-          gap={isMobile ? 6 : 8}
+          gap={6}
           roundness={1}
-          accentColor={theme === "dark" ? "#f59e0b" : "#c2410c"}
+          accentColor={theme === "dark" ? "#f59e0b" : "#a83608"}
           showLabels={!isMobile}
           showIndicators
           className="pointer-events-auto"

@@ -178,8 +178,8 @@ export function MemoriesSection({
         ref={sectionRef}
         className="relative z-40 -mt-6 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-subtle py-20 md:rounded-t-[40px] md:py-28"
       >
-        {/* Subtle Kinetic Typography Strip (React Bits ScrollVelocity) */}
-        <div className="pointer-events-none mb-10 select-none opacity-25">
+        {/* Subtle Kinetic Typography Strip (React Bits ScrollVelocity — Decorative) */}
+        <div aria-hidden="true" className="pointer-events-none mb-10 select-none opacity-25">
           <ScrollVelocity
             texts={[`${classNameLabel} · Wall of Memories · Catatan Sebelum Berpisah ·`]}
             velocity={35}

@@ -22,7 +22,6 @@ export function FooterSection({ settings }: { settings: SiteSettings }) {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from("#footer-curtain-inner", {
           yPercent: -22,
-          opacity: 0.3,
           ease: "none",
           scrollTrigger: {
             trigger: footerRef.current,
@@ -95,15 +94,15 @@ export function FooterSection({ settings }: { settings: SiteSettings }) {
           )}
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-zinc-800/80 pt-8 text-xs text-zinc-500 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-zinc-800/80 pt-8 text-xs text-zinc-400 sm:flex-row">
           <p>
             Dibuat oleh murid {settings.class_name} · {settings.cohort_label}
           </p>
           <Link
             href="/admin"
-            className="inline-flex items-center gap-1.5 text-zinc-500 transition-colors hover:text-zinc-300"
+            className="inline-flex items-center gap-1.5 text-zinc-400 transition-colors hover:text-zinc-200"
           >
-            <Lock className="h-3.5 w-3.5" />
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Portal pengurus</span>
           </Link>
         </div>

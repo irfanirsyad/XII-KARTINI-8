@@ -26,7 +26,7 @@ VALUES
   ('garis_akhir', 'Garis Akhir · Menuju Lulus', 'Maret 2026', 'Ujian Praktik & Buku Tahunan',
    'Di sela sibuknya try out dan persiapan kuliah, kita menyempatkan sesi foto buku tahunan bertema vintage retro yang penuh tawa.',
    ARRAY['Ujian Praktik', 'Yearbook', 'Vintage'],
-   'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80', 4),
+   'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80', 4),
   ('garis_akhir', 'Garis Akhir · Perpisahan', 'Mei 2026', 'Malam Perpisahan & Janji Reuni',
    'Semua tampil paling rapi sepanjang sejarah kelas. Ditutup pelukan haru, foto bersama terakhir, dan janji reuni di masa depan.',
    ARRAY['Prom Night', 'Kelulusan', 'Reuni 2031'],
@@ -37,7 +37,7 @@ VALUES
   ('Study Tour', 'Sunset di Pantai Parangtritis', '14 Nov 2024', 'Yogyakarta', 'Sepatu basah semua kena ombak, tapi tidak ada satu pun yang peduli karena sibuk ketawa menunggu matahari tenggelam.', 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80', 1),
   ('Classmeet', 'Juara 1 Tarik Tambang', '17 Agu 2024', 'Lapangan Sekolah', 'Kemenangan paling dramatis sepanjang sejarah classmeet angkatan.', 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80', 2),
   ('Candid', 'Konser Akustik Jam Kosong', '08 Feb 2025', 'Sudut Kelas', 'Begitu ada jam kosong, gitar langsung keluar dari belakang lemari.', 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80', 3),
-  ('Buku Tahunan', 'Sesi Foto Yearbook Vintage', '22 Mar 2026', 'Taman Kota', 'Konsep retro yang direncanakan berbulan-bulan akhirnya terwujud sempurna.', 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80', 4),
+  ('Buku Tahunan', 'Sesi Foto Yearbook Vintage', '22 Mar 2026', 'Taman Kota', 'Konsep retro yang direncanakan berbulan-bulan akhirnya terwujud sempurna.', 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80', 4),
   ('Candid', 'Eksperimen Lab Kimia', '19 Okt 2024', 'Laboratorium', 'Panik takut tabung reaksi pecah tapi tetap sempat foto.', 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=80', 5),
   ('Buku Tahunan', 'Malam Prom & Perpisahan', '18 Mei 2026', 'Ballroom', 'Malam paling meriah sekaligus paling mengharukan sebelum berpisah.', 'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1000&q=80', 6),
   ('Study Tour', 'Jalan Sore Malioboro', '15 Nov 2024', 'Malioboro', 'Borong batik dan oleh-oleh sebelum bus berangkat pulang.', 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80', 7);

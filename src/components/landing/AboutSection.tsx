@@ -27,7 +27,7 @@ export function AboutSection({
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.to(".manifesto-word", {
-          opacity: 1,
+          color: "var(--text-primary)",
           stagger: 0.05,
           ease: "none",
           scrollTrigger: {
@@ -60,7 +60,7 @@ export function AboutSection({
     <section
       id="tentang"
       ref={sectionRef}
-      className="relative z-20 -mt-8 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-surface py-20 md:rounded-t-[40px] md:py-28"
+      className="relative z-20 overflow-hidden rounded-t-[28px] border-t border-border-hairline bg-surface py-20 shadow-[0_-20px_50px_rgba(0,0,0,0.08)] md:rounded-t-[40px] md:py-28"
     >
       <div className="mx-auto max-w-7xl space-y-16 px-4 sm:px-8 lg:px-12">
         <div className="space-y-4">

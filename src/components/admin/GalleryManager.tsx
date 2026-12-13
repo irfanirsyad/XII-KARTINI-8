@@ -21,6 +21,9 @@ import type { GalleryItem } from "@/types/database";
 import { upsertEntity, deleteEntity, reorderEntities } from "@/lib/actions/admin";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { compressImageToWebP } from "@/lib/media/compress";
+import { AdminPagination } from "@/components/admin/AdminPagination";
+
+const GALLERY_PER_PAGE = 12;
 
 function SortableGalleryRow({
   item,
@@ -53,6 +56,10 @@ function SortableGalleryRow({
         <img
           src={item.image_url}
           alt={item.title}
+          width={64}
+          height={48}
+          loading="lazy"
+          decoding="async"
           className="h-12 w-16 shrink-0 rounded-lg object-cover bg-zinc-900"
         />
         <div className="min-w-0">
@@ -77,6 +84,7 @@ function SortableGalleryRow({
 
 export function GalleryManager({ initial }: { initial: GalleryItem[] }) {
   const [items, setItems] = useState<GalleryItem[]>(initial);
+  const [page, setPage] = useState(1);
   const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
@@ -91,6 +99,13 @@ export function GalleryManager({ initial }: { initial: GalleryItem[] }) {
   const [isPending, startTransition] = useTransition();
 
   const sensors = useSensors(useSensor(PointerSensor));
+
+  const totalPages = Math.max(1, Math.ceil(items.length / GALLERY_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedItems = items.slice(
+    (safePage - 1) * GALLERY_PER_PAGE,
+    safePage * GALLERY_PER_PAGE
+  );
 
   const handleMultiUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -296,14 +311,22 @@ export function GalleryManager({ initial }: { initial: GalleryItem[] }) {
       )}
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+        <SortableContext items={paginatedItems.map((i) => i.id)} strategy={verticalListSortingStrategy}>
           <div className="space-y-2">
-            {items.map((item) => (
+            {paginatedItems.map((item) => (
               <SortableGalleryRow key={item.id} item={item} onDelete={handleDelete} />
             ))}
           </div>
         </SortableContext>
       </DndContext>
+
+      <AdminPagination
+        page={safePage}
+        pageSize={GALLERY_PER_PAGE}
+        totalItems={items.length}
+        onPageChange={setPage}
+        itemLabel="foto"
+      />
     </div>
   );
 }
