@@ -9,14 +9,13 @@ const fraunces = Fraunces({
   axes: ["SOFT", "opsz"],
   variable: "--font-display-serif",
   display: "swap",
-  preload: false,
 });
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-ui-sans",
   display: "swap",
-  preload: true,
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -24,32 +23,12 @@ const ibmPlexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-archival-mono",
   display: "swap",
-  preload: false,
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://xii-kartini-8.vercel.app";
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
   title: "XII Kartini 8 — Class of 2026 | Arsip Kenangan Murid",
   description:
     "Arsip kenangan digital interaktif murid XII Kartini 8 — Class of 2026. Timeline perjalanan, galeri arsip, profil 36 murid, wall of memories, dan time capsule reuni.",
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    title: "XII Kartini 8 — Class of 2026 | Arsip Kenangan Murid",
-    description:
-      "Arsip kenangan digital interaktif murid XII Kartini 8 — Class of 2026. Timeline perjalanan, galeri arsip, profil 36 murid, wall of memories, dan time capsule reuni.",
-    url: "/",
-    siteName: "XII Kartini 8 — Class of 2026",
-    locale: "id_ID",
-    type: "website",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
 };
 
 export const viewport: Viewport = {

@@ -2,15 +2,6 @@ import { createServerSupabase, isSupabaseServerConfigured } from "@/lib/supabase
 import { SEED_LANDING_DATA } from "@/lib/data/seed-data";
 import type { LandingDataBundle } from "@/types/database";
 
-const LEGACY_DEAD_UNSPLASH = "photo-1523050854058-8df90110c9f1";
-const VERIFIED_UNSPLASH = "photo-1523580494863-6f3031224c94";
-
-function fixUrl(url: string): string {
-  return url.includes(LEGACY_DEAD_UNSPLASH)
-    ? url.replaceAll(LEGACY_DEAD_UNSPLASH, VERIFIED_UNSPLASH)
-    : url;
-}
-
 export interface AdminDashboardBundle extends LandingDataBundle {
   configured: boolean;
   pendingMemoriesCount: number;
@@ -58,15 +49,13 @@ export async function getAdminBundle(): Promise<AdminDashboardBundle> {
   const memories = memoriesRes.data ?? [];
   const pendingMemoriesCount = memories.filter((m) => m.status === "pending").length;
 
-  const rawSettings = settingsRes.data ?? SEED_LANDING_DATA.settings;
-
   return {
     source: "supabase",
     configured: true,
     pendingMemoriesCount,
-    settings: { ...rawSettings, hero_bg_url: fixUrl(rawSettings.hero_bg_url) },
-    timeline: (timelineRes.data ?? []).map((t) => ({ ...t, image_url: fixUrl(t.image_url) })),
-    gallery: (galleryRes.data ?? []).map((g) => ({ ...g, image_url: fixUrl(g.image_url) })),
+    settings: settingsRes.data ?? SEED_LANDING_DATA.settings,
+    timeline: timelineRes.data ?? [],
+    gallery: galleryRes.data ?? [],
     students: studentsRes.data ?? [],
     memories,
     awards: awardsRes.data ?? [],

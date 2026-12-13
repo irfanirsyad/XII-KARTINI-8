@@ -22,8 +22,7 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    formats: ["image/webp"],
-    qualities: [55, 75],
+    formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2678400,
     remotePatterns: [
       {
@@ -43,27 +42,6 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      {
-        source: "/(.*)",
-        headers: [
-          {
-            key: "X-Content-Type-Options",
-            value: "nosniff",
-          },
-          {
-            key: "Referrer-Policy",
-            value: "strict-origin-when-cross-origin",
-          },
-          {
-            key: "X-Frame-Options",
-            value: "SAMEORIGIN",
-          },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-        ],
-      },
       {
         source: "/:all*(svg|jpg|jpeg|png|webp|avif|woff2|ico)",
         headers: [

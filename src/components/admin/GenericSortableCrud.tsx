@@ -24,9 +24,6 @@ import {
   toggleCapsuleLock,
 } from "@/lib/actions/admin";
 import { MediaUploader } from "@/components/admin/MediaUploader";
-import { AdminPagination } from "@/components/admin/AdminPagination";
-
-const ITEMS_PER_PAGE = 12;
 
 export interface FieldDef {
   key: string;
@@ -146,19 +143,11 @@ export function GenericSortableCrud({
   enableCapsuleLock?: boolean;
 }) {
   const [items, setItems] = useState<RowBase[]>(initial);
-  const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const sensors = useSensors(useSensor(PointerSensor));
-
-  const totalPages = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
-  const safePage = Math.min(page, totalPages);
-  const paginatedItems = items.slice(
-    (safePage - 1) * ITEMS_PER_PAGE,
-    safePage * ITEMS_PER_PAGE
-  );
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -369,9 +358,9 @@ export function GenericSortableCrud({
       )}
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={paginatedItems.map((i) => i.id)} strategy={verticalListSortingStrategy}>
+        <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
           <div className="space-y-2">
-            {paginatedItems.map((item) => (
+            {items.map((item) => (
               <SortableItemRow
                 key={item.id}
                 item={item}
@@ -385,14 +374,6 @@ export function GenericSortableCrud({
           </div>
         </SortableContext>
       </DndContext>
-
-      <AdminPagination
-        page={safePage}
-        pageSize={ITEMS_PER_PAGE}
-        totalItems={items.length}
-        onPageChange={setPage}
-        itemLabel="item"
-      />
     </div>
   );
 }

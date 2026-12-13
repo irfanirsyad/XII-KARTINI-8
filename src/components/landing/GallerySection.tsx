@@ -201,9 +201,6 @@ export function GallerySection({ items }: { items: GalleryItem[] }) {
             <img
               src={activeLightbox.image_url}
               alt={activeLightbox.title}
-              width={activeLightbox.width || 1200}
-              height={activeLightbox.height || 800}
-              decoding="async"
               className="max-h-[72vh] w-auto max-w-full rounded-2xl border border-white/15 bg-black object-contain shadow-2xl"
             />
             <div className="mt-4 max-w-2xl space-y-1.5 px-3 text-center text-white">

@@ -337,8 +337,6 @@ const DriftWall = ({
         <img
           src={item.image}
           alt={item.title ?? ''}
-          width={tileWidth}
-          height={tileHeight}
           loading="lazy"
           decoding="async"
           draggable={false}

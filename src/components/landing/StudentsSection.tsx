@@ -209,8 +209,6 @@ export function StudentsSection({ students }: { students: Student[] }) {
                         <img
                           src={s.formal_photo_url}
                           alt={s.name}
-                          width={400}
-                          height={533}
                           loading="lazy"
                           decoding="async"
                           draggable={false}
@@ -241,8 +239,6 @@ export function StudentsSection({ students }: { students: Student[] }) {
                           <img
                             src={s.candid_photo_url}
                             alt={`${s.name} candid`}
-                            width={400}
-                            height={300}
                             loading="lazy"
                             decoding="async"
                             draggable={false}

@@ -56,7 +56,6 @@ interface AnimatedListProps {
   maxHeight?: number | string;
   className?: string;
   itemClassName?: string;
-  ariaLabel?: string;
   style?: CSSProperties;
 }
 
@@ -195,7 +194,6 @@ const AnimatedList = ({
   maxHeight = 440,
   className = '',
   itemClassName = '',
-  ariaLabel = 'Daftar pilihan',
   style
 }: AnimatedListProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -564,7 +562,6 @@ const AnimatedList = ({
         ref={viewportRef}
         className={`${VIEWPORT_CLASS} ${displayScrollbar ? SCROLLBAR_CLASS : BARE_CLASS}`}
         role="listbox"
-        aria-label={ariaLabel}
         tabIndex={0}
         aria-activedescendant={selected >= 0 && selected < items.length ? `${baseId}-${selected}` : undefined}
         style={{
@@ -603,8 +600,6 @@ const AnimatedList = ({
                             className="block h-full w-full object-cover"
                             src={entry.image}
                             alt=""
-                            width={40}
-                            height={40}
                             draggable={false}
                           />
                         ) : (

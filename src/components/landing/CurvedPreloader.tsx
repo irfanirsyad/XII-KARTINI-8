@@ -1,16 +1,12 @@
 "use client";
 
-import React, {
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
-  forwardRef,
-  useCallback,
-} from "react";
+import React, { useEffect, useImperativeHandle, useMemo, useRef, useState, forwardRef, useCallback } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { SiteSettings } from "@/types/database";
 import { useSmoothScroll } from "@/components/providers/SmoothScrollProvider";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export interface CurvedPreloaderHandle {
   replay: () => void;
@@ -23,14 +19,7 @@ interface CurvedPreloaderProps {
 
 const SESSION_KEY = "xii-kartini-8-preloader-seen";
 const FLAT_PATH = "M0,0 L1440,0 L1440,0 Q720,0 0,0 Z";
-
-const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-const easeInQuad = (t: number) => t * t;
-const easeOutQuad = (t: number) => 1 - (1 - t) * (1 - t);
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
-const easeInOutQuart = (t: number) =>
-  t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+const CURVED_PATH = "M0,0 L1440,0 L1440,0 Q720,220 0,0 Z";
 
 export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloaderProps>(
   function CurvedPreloader({ settings, onlyOncePerSession = false }, ref) {
@@ -63,7 +52,7 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
       try {
         sessionStorage.removeItem(SESSION_KEY);
       } catch {
-        // ignore
+        // ignore storage errors
       }
       setVisible(true);
       setRunId((n) => n + 1);
@@ -102,6 +91,7 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
       const curveEl = curvePathRef.current;
       if (!curtain || !content || !phraseEl || !counterEl || !barEl || !curveEl) return;
 
+      // Keep document scrollable height intact for GSAP ScrollTrigger while locking scroll via Lenis + wheel guard
       window.scrollTo(0, 0);
       stop();
 
@@ -109,104 +99,138 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
       window.addEventListener("wheel", blockScroll, { passive: false });
       window.addEventListener("touchmove", blockScroll, { passive: false });
 
-      const heroVisuals = Array.from(
-        document.querySelectorAll<HTMLElement>("#hero-bg-layer, #hero-cutout-layer")
-      );
-      heroVisuals.forEach((el) => {
-        el.style.transformOrigin = "center center";
-        el.style.transform = "scale(1.06)";
-      });
+      const ctx = gsap.context(() => {
+        gsap.set(curtain, { yPercent: 0, display: "flex", pointerEvents: "auto" });
+        gsap.set(content, { opacity: 1, y: 0 });
+        gsap.set(barEl, { scaleX: 0 });
+        curveEl.setAttribute("d", FLAT_PATH);
 
-      curtain.style.transform = "translate3d(0, 0%, 0)";
-      content.style.opacity = "1";
-      content.style.transform = "translate3d(0, 0px, 0)";
-      barEl.style.transform = "scaleX(0)";
-      curveEl.setAttribute("d", FLAT_PATH);
-
-      let currentPhraseIdx = 0;
-      let phraseSwapAt = 0;
-      phraseEl.textContent = phrases[0];
-
-      // Zero-dependency 60fps rAF choreography (avoids loading 72KB GSAP before LCP!)
-      // Phase 1: 0–1500ms counter & kinetic phrases (each phrase readable ~375ms) | Phase 2: 1600–1840ms content exit | Phase 3/4: 1800–2550ms liquid wipe + Hero zoom
-      const P1_END = 1500;
-      const P2_START = 1600;
-      const P2_DUR = 240;
-      const EXIT_START = 1800;
-      const WIPE_DUR = 750;
-      const TOTAL_MS = EXIT_START + WIPE_DUR;
-
-      let startTs = 0;
-      let rafId = 0;
-
-      const tick = (now: number) => {
-        if (!startTs) startTs = now;
-        const elapsed = now - startTs;
-
-        // Phase 1: Counter + Progress Bar + Kinetic Phrase Swaps
-        const p1 = easeInOutQuad(clamp01(elapsed / P1_END));
-        const pct = Math.round(p1 * 100);
-        counterEl.textContent = String(pct).padStart(2, "0");
-        barEl.style.transform = `scaleX(${p1.toFixed(4)})`;
-
-        const nextIdx = Math.min(phrases.length - 1, Math.floor(p1 * phrases.length));
-        if (nextIdx !== currentPhraseIdx) {
-          currentPhraseIdx = nextIdx;
-          phraseSwapAt = now;
-          phraseEl.textContent = phrases[nextIdx];
-        }
-        if (phraseSwapAt > 0) {
-          const sp = easeOutCubic(clamp01((now - phraseSwapAt) / 280));
-          phraseEl.style.opacity = sp.toFixed(3);
-          phraseEl.style.transform = `translate3d(0, ${((1 - sp) * 18).toFixed(1)}px, 0)`;
+        // Phase 4 prep: keep Hero BG & Cutout pixel-locked together while animating in
+        const heroVisuals = document.querySelectorAll("#hero-bg-layer, #hero-cutout-layer");
+        if (heroVisuals.length) {
+          gsap.set(heroVisuals, { scale: 1.08, transformOrigin: "center center" });
         }
 
-        // Phase 2: Content Exit
-        if (elapsed >= P2_START) {
-          const p2 = easeInQuad(clamp01((elapsed - P2_START) / P2_DUR));
-          content.style.opacity = (1 - p2).toFixed(3);
-          content.style.transform = `translate3d(0, ${(-18 * p2).toFixed(1)}px, 0)`;
+        const progressObj = { val: 0 };
+        let currentPhraseIdx = 0;
+        phraseEl.textContent = phrases[0];
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            window.removeEventListener("wheel", blockScroll);
+            window.removeEventListener("touchmove", blockScroll);
+            if (heroVisuals.length) gsap.set(heroVisuals, { clearProps: "scale" });
+            try {
+              sessionStorage.setItem(SESSION_KEY, "1");
+            } catch {
+              // ignore
+            }
+            setVisible(false);
+            start();
+            requestAnimationFrame(() => ScrollTrigger.refresh());
+          },
+        });
+
+        // Phase 1 — Loading & Kinetic Counter (1.35s for crisp LCP)
+        tl.to(
+          progressObj,
+          {
+            val: 100,
+            duration: 1.35,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              const p = Math.round(progressObj.val);
+              counterEl.textContent = String(p).padStart(2, "0");
+
+              const nextIdx = Math.min(
+                phrases.length - 1,
+                Math.floor((progressObj.val / 100) * phrases.length)
+              );
+              if (nextIdx !== currentPhraseIdx) {
+                currentPhraseIdx = nextIdx;
+                phraseEl.textContent = phrases[nextIdx];
+                gsap.fromTo(
+                  phraseEl,
+                  { y: 26, opacity: 0 },
+                  { y: 0, opacity: 1, duration: 0.35, ease: "power3.out", overwrite: "auto" }
+                );
+              }
+            },
+          },
+          0
+        );
+
+        tl.to(
+          barEl,
+          {
+            scaleX: 1,
+            duration: 1.35,
+            ease: "power2.inOut",
+          },
+          0
+        );
+
+        // Phase 2 — Content Exit
+        tl.to(
+          content,
+          {
+            opacity: 0,
+            y: -24,
+            duration: 0.4,
+            ease: "power2.in",
+          },
+          "+=0.15"
+        );
+
+        // Phase 3 — Curved Liquid Curtain Exit
+        tl.addLabel("exit", "-=0.1");
+
+        tl.to(
+          curveEl,
+          {
+            attr: { d: CURVED_PATH },
+            duration: 0.45,
+            ease: "power2.in",
+          },
+          "exit"
+        );
+
+        tl.to(
+          curtain,
+          {
+            yPercent: -120,
+            duration: 0.95,
+            ease: "power4.inOut",
+          },
+          "exit"
+        );
+
+        tl.to(
+          curveEl,
+          {
+            attr: { d: FLAT_PATH },
+            duration: 0.45,
+            ease: "power2.out",
+          },
+          "exit+=0.45"
+        );
+
+        // Phase 4 — Synchronized Hero Entrance
+        if (heroVisuals.length) {
+          tl.to(
+            heroVisuals,
+            {
+              scale: 1,
+              duration: 0.85,
+              ease: "power3.out",
+            },
+            "exit+=0.15"
+          );
         }
-
-        // Phase 3 & 4: Curved Liquid Wipe + Hero Entrance
-        if (elapsed >= EXIT_START) {
-          const we = clamp01((elapsed - EXIT_START) / WIPE_DUR);
-          const wipeY = -120 * easeInOutQuart(we);
-          curtain.style.transform = `translate3d(0, ${wipeY.toFixed(2)}%, 0)`;
-
-          const bend =
-            we < 0.5 ? easeInQuad(we * 2) * 220 : (1 - easeOutQuad((we - 0.5) * 2)) * 220;
-          curveEl.setAttribute("d", `M0,0 L1440,0 L1440,0 Q720,${bend.toFixed(1)} 0,0 Z`);
-
-          const heroP = easeOutCubic(clamp01((elapsed - (EXIT_START + 80)) / 680));
-          const heroScale = 1.06 - 0.06 * heroP;
-          heroVisuals.forEach((el) => {
-            el.style.transform = `scale(${heroScale.toFixed(4)})`;
-          });
-        }
-
-        if (elapsed < TOTAL_MS) {
-          rafId = requestAnimationFrame(tick);
-        } else {
-          window.removeEventListener("wheel", blockScroll);
-          window.removeEventListener("touchmove", blockScroll);
-          heroVisuals.forEach((el) => {
-            el.style.transform = "";
-          });
-          try {
-            sessionStorage.setItem(SESSION_KEY, "1");
-          } catch {
-            // ignore
-          }
-          setVisible(false);
-          start();
-        }
-      };
-
-      rafId = requestAnimationFrame(tick);
+      }, curtainRef);
 
       return () => {
-        cancelAnimationFrame(rafId);
+        ctx.revert();
         window.removeEventListener("wheel", blockScroll);
         window.removeEventListener("touchmove", blockScroll);
         start();
@@ -240,7 +264,7 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
           {/* Row 1: Header Meta */}
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.22em] sm:text-xs">
             <span className="inline-flex items-center gap-2.5 text-zinc-200">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-amber-400" />
+              <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
               <span>{topLabel}</span>
             </span>
             <span className="text-zinc-400">{settings.cohort_label.toUpperCase()}</span>
@@ -251,10 +275,10 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
             <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-amber-400/90 sm:text-xs">
               {centerLabel}
             </p>
-            <div className="flex h-14 items-center justify-center overflow-hidden sm:h-20 md:h-24">
+            <div className="overflow-hidden py-2">
               <span
                 ref={phraseRef}
-                className="block whitespace-nowrap font-serif text-3xl italic leading-none text-[#FAFAFA] sm:text-6xl md:text-7xl"
+                className="block font-serif text-4xl italic leading-tight text-[#FAFAFA] sm:text-6xl md:text-7xl"
               >
                 {phrases[0]}
               </span>
@@ -264,10 +288,10 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
           {/* Row 3: Counter & Hairline Progress Bar */}
           <div className="space-y-4">
             <div className="flex items-end justify-between gap-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400 sm:text-xs">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-500 sm:text-xs">
                 {bottomLabel}
               </span>
-              <div className="w-36 text-right font-serif text-5xl italic leading-none tabular-nums sm:w-52 sm:text-7xl">
+              <div className="font-serif text-5xl italic leading-none tabular-nums sm:text-7xl">
                 <span ref={counterRef}>00</span>
                 <span className="ml-0.5 text-amber-400">%</span>
               </div>
@@ -287,7 +311,7 @@ export const CurvedPreloader = forwardRef<CurvedPreloaderHandle, CurvedPreloader
           aria-hidden="true"
           viewBox="0 0 1440 220"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute top-full left-0 h-[140px] w-full fill-[#09090B] sm:h-[220px]"
+          className="pointer-events-none absolute left-0 top-full h-[140px] w-full fill-[#09090B] sm:h-[220px]"
         >
           <path ref={curvePathRef} d={FLAT_PATH} />
         </svg>

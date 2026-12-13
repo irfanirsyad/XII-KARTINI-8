@@ -9,7 +9,7 @@ export const SEED_LANDING_DATA: LandingDataBundle = {
     hero_tagline:
       "Kumpulan momen, tawa, dan kenangan terbaik kita selama bersama.",
     hero_bg_url:
-      "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1800&q=85",
+      "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1800&q=85",
     hero_cutout_url: null,
     manifesto_text:
       "Kami bukan sekadar tiga puluh enam nama di lembar absensi. Dari canggungnya hari pertama, riuhnya jam kosong di bangku belakang, hingga pelukan haru di malam perpisahan—semua tersimpan hangat di ruang arsip ini.",
@@ -79,7 +79,7 @@ export const SEED_LANDING_DATA: LandingDataBundle = {
         "Di sela sibuknya try out dan persiapan kuliah, kita menyempatkan sesi foto buku tahunan bertema vintage retro yang penuh tawa.",
       tags: ["Ujian Praktik", "Yearbook", "Vintage"],
       image_url:
-        "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80",
+        "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80",
       sort_order: 4,
       is_published: true,
     },
@@ -150,7 +150,7 @@ export const SEED_LANDING_DATA: LandingDataBundle = {
       location: "Taman Kota",
       story: "Konsep retro yang direncanakan berbulan-bulan akhirnya terwujud sempurna.",
       image_url:
-        "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1000&q=80",
+        "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1000&q=80",
       width: 1000,
       height: 667,
       sort_order: 4,

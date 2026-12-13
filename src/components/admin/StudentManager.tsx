@@ -1,13 +1,10 @@
 "use client";
 
-import React, { useMemo, useState, useTransition } from "react";
-import { Plus, Upload, Download, Trash2, Edit3, Check, X, Search } from "lucide-react";
+import React, { useState, useTransition } from "react";
+import { Plus, Upload, Download, Trash2, Edit3, Check, X } from "lucide-react";
 import type { Student } from "@/types/database";
 import { upsertEntity, deleteEntity, bulkImportStudents } from "@/lib/actions/admin";
 import { MediaUploader } from "@/components/admin/MediaUploader";
-import { AdminPagination } from "@/components/admin/AdminPagination";
-
-const STUDENTS_PER_PAGE = 12;
 
 const EMPTY_STUDENT = {
   absen_no: 1,
@@ -55,34 +52,12 @@ function parseCsvStudents(text: string) {
 
 export function StudentManager({ initial }: { initial: Student[] }) {
   const [students, setStudents] = useState<Student[]>(initial);
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<(typeof EMPTY_STUDENT & { id?: string }) | null>(null);
   const [importPreview, setImportPreview] = useState<ReturnType<typeof parseCsvStudents> | null>(
     null
   );
   const [msg, setMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-
-  const filteredStudents = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return students;
-    return students.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) ||
-        String(s.absen_no).includes(q) ||
-        s.role.toLowerCase().includes(q) ||
-        (s.nickname ?? "").toLowerCase().includes(q) ||
-        (s.instagram ?? "").toLowerCase().includes(q)
-    );
-  }, [students, query]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredStudents.length / STUDENTS_PER_PAGE));
-  const safePage = Math.min(page, totalPages);
-  const paginatedStudents = filteredStudents.slice(
-    (safePage - 1) * STUDENTS_PER_PAGE,
-    safePage * STUDENTS_PER_PAGE
-  );
 
   const downloadTemplate = () => {
     const csv = [
@@ -399,25 +374,6 @@ export function StudentManager({ initial }: { initial: Student[] }) {
         </form>
       )}
 
-      {/* Search Bar */}
-      <div className="relative max-w-sm">
-        <Search
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text-muted"
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setPage(1);
-          }}
-          placeholder="Cari nama, no. absen, peran, atau julukan..."
-          aria-label="Cari murid"
-          className="h-9 w-full rounded-xl border border-[var(--admin-border)] bg-[var(--admin-card)] pr-3 pl-9 text-xs text-text-primary placeholder:text-text-muted focus:border-accent-solid focus:outline-none"
-        />
-      </div>
-
       {/* Table */}
       <div className="overflow-hidden rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-card)]">
         <div className="overflow-x-auto">
@@ -432,59 +388,43 @@ export function StudentManager({ initial }: { initial: Student[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--admin-border)]">
-              {paginatedStudents.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-xs text-text-muted">
-                    Tidak ada murid yang cocok dengan pencarian.
+              {students.map((s) => (
+                <tr key={s.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
+                  <td className="tabular px-4 py-3 font-mono text-xs text-text-muted">
+                    {String(s.absen_no).padStart(2, "0")}
+                  </td>
+                  <td className="px-4 py-3 font-medium">{s.name}</td>
+                  <td className="px-4 py-3 text-xs text-text-secondary">
+                    {s.role}
+                    {s.nickname ? ` · ${s.nickname}` : ""}
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-text-muted">{s.instagram}</td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(s)}
+                        aria-label={`Edit ${s.name}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-[var(--admin-raised)] hover:text-text-primary"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(s.id)}
+                        aria-label={`Hapus ${s.name}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-red-500/10 hover:text-red-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
-              ) : (
-                paginatedStudents.map((s) => (
-                  <tr key={s.id} className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02]">
-                    <td className="tabular px-4 py-3 font-mono text-xs text-text-muted">
-                      {String(s.absen_no).padStart(2, "0")}
-                    </td>
-                    <td className="px-4 py-3 font-medium">{s.name}</td>
-                    <td className="px-4 py-3 text-xs text-text-secondary">
-                      {s.role}
-                      {s.nickname ? ` · ${s.nickname}` : ""}
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs text-text-muted">{s.instagram}</td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => setEditing(s)}
-                          aria-label={`Edit ${s.name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-[var(--admin-raised)] hover:text-text-primary"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(s.id)}
-                          aria-label={`Hapus ${s.name}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted hover:bg-red-500/10 hover:text-red-600"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
+              ))}
             </tbody>
           </table>
         </div>
       </div>
-
-      <AdminPagination
-        page={safePage}
-        pageSize={STUDENTS_PER_PAGE}
-        totalItems={filteredStudents.length}
-        onPageChange={setPage}
-        itemLabel="murid"
-      />
     </div>
   );
 }
